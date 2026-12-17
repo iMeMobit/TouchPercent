@@ -51,8 +51,9 @@ class CoordinateOverlayService : Service() {
         dotSize = dp(10)
 
         val top = TextView(this).apply {
-            text = "X 50.0%     Y 50.0%"
-            textSize = 14f
+            text = "X  50.0%     Y  50.0%\nX  400 px     Y  900 px"
+            textSize = 13f
+            setLineSpacing(dp(2).toFloat(), 1.0f)
             typeface = android.graphics.Typeface.MONOSPACE
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -142,7 +143,7 @@ class CoordinateOverlayService : Service() {
         val centerY = dotParams.y + touchSize / 2
         val xPercent = centerX * 100.0 / screenW
         val yPercent = centerY * 100.0 / screenH
-        bar?.text = String.format(java.util.Locale.US, "X  %.1f%%       Y  %.1f%%", xPercent, yPercent)
+        bar?.text = String.format(\n            java.util.Locale.US,\n            "X  %.1f%%     Y  %.1f%%\\nX  %d px     Y  %d px",\n            xPercent, yPercent, centerX, centerY\n        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
