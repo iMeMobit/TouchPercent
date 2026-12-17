@@ -29,34 +29,35 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val desc = TextView(this).apply {
-            text = "حرّك المؤشر العائم إلى موقع الزر لعرض إحداثيات X و Y والنسبة المئوية من الشاشة."
+            text = "يعرض إحداثيات لمساتك مباشرة في شريط ثابت أعلى الشاشة، دون تغطية الأزرار أو اعتراض النقرات."
             textSize = 17f
             setTextColor(Color.DKGRAY)
             gravity = Gravity.CENTER
             setPadding(0, 22, 0, 22)
         }
         status = TextView(this).apply {
+            text = "يتطلب إذن الظهور فوق التطبيقات، وسيطلب إذن الروت لقراءة إحداثيات اللمس دون تعطيل النقر."
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(Color.DKGRAY)
             setPadding(0, 12, 0, 20)
         }
         val start = Button(this).apply {
-            text = "تشغيل المؤشر العائم"
+            text = "تشغيل الشريط العلوي"
             setOnClickListener {
                 if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this@MainActivity)) {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 } else {
                     startService(Intent(this@MainActivity, CoordinateOverlayService::class.java))
-                    status.text = "المؤشر يعمل. اسحبه إلى المكان المطلوب."
+                    status.text = "إذا ظهرت نافذة KernelSU Next، امنح TouchPercent صلاحية الروت."
                 }
             }
         }
         val stop = Button(this).apply {
-            text = "إيقاف المؤشر"
+            text = "إيقاف الشريط"
             setOnClickListener {
                 stopService(Intent(this@MainActivity, CoordinateOverlayService::class.java))
-                status.text = "تم إيقاف المؤشر."
+                status.text = "تم إيقاف الشريط."
             }
         }
         root.addView(title)
