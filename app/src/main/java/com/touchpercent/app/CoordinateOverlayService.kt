@@ -72,8 +72,8 @@ class CoordinateOverlayService : Service() {
             val visibleDot = View(this@CoordinateOverlayService).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(Color.argb(110, 50, 220, 205))
-                    setStroke(dp(1), Color.argb(235, 80, 245, 225))
+                    setColor(Color.argb(220, 255, 35, 45))
+                    setStroke(dp(1), Color.argb(255, 255, 105, 105))
                 }
                 elevation = dp(3).toFloat()
             }
@@ -143,7 +143,11 @@ class CoordinateOverlayService : Service() {
         val centerY = dotParams.y + touchSize / 2
         val xPercent = centerX * 100.0 / screenW
         val yPercent = centerY * 100.0 / screenH
-        bar?.text = String.format(\n            java.util.Locale.US,\n            "X  %.1f%%     Y  %.1f%%\\nX  %d px     Y  %d px",\n            xPercent, yPercent, centerX, centerY\n        )
+        bar?.text = String.format(
+            java.util.Locale.US,
+            "X  %.1f%%     Y  %.1f%%\nX  %d px     Y  %d px",
+            xPercent, yPercent, centerX, centerY
+        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
