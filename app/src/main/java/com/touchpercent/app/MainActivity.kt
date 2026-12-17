@@ -3,7 +3,6 @@ package com.touchpercent.app
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -20,44 +19,44 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(28, 32, 28, 32)
-            setBackgroundColor(Color.rgb(247, 248, 250))
+            setBackgroundColor(Color.rgb(12, 20, 35))
         }
         val title = TextView(this).apply {
             text = "TouchPercent"
-            textSize = 28f
-            setTextColor(Color.rgb(25, 45, 75))
+            textSize = 30f
+            setTextColor(Color.rgb(75, 224, 207))
             gravity = Gravity.CENTER
         }
         val desc = TextView(this).apply {
-            text = "يعرض إحداثيات لمساتك مباشرة في شريط ثابت أعلى الشاشة، دون تغطية الأزرار أو اعتراض النقرات."
+            text = "حرّك النقطة الصغيرة إلى المكان المطلوب، وستتغير النسب المئوية في الشريط الثابت أعلى الشاشة مباشرةً."
             textSize = 17f
-            setTextColor(Color.DKGRAY)
+            setTextColor(Color.rgb(220, 228, 240))
             gravity = Gravity.CENTER
-            setPadding(0, 22, 0, 22)
+            setPadding(0, 24, 0, 24)
         }
         status = TextView(this).apply {
-            text = "يتطلب إذن الظهور فوق التطبيقات، وسيطلب إذن الروت لقراءة إحداثيات اللمس دون تعطيل النقر."
+            text = "يحتاج التطبيق إذن الظهور فوق التطبيقات فقط."
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(Color.DKGRAY)
-            setPadding(0, 12, 0, 20)
+            setTextColor(Color.rgb(165, 180, 200))
+            setPadding(0, 14, 0, 20)
         }
         val start = Button(this).apply {
-            text = "تشغيل الشريط العلوي"
+            text = "تشغيل محدد المواقع"
             setOnClickListener {
-                if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this@MainActivity)) {
+                if (!Settings.canDrawOverlays(this@MainActivity)) {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 } else {
                     startService(Intent(this@MainActivity, CoordinateOverlayService::class.java))
-                    status.text = "إذا ظهرت نافذة KernelSU Next، امنح TouchPercent صلاحية الروت."
+                    status.text = "المؤشر يعمل — اسحب النقطة لتحديد الموقع."
                 }
             }
         }
         val stop = Button(this).apply {
-            text = "إيقاف الشريط"
+            text = "إيقاف المؤشر"
             setOnClickListener {
                 stopService(Intent(this@MainActivity, CoordinateOverlayService::class.java))
-                status.text = "تم إيقاف الشريط."
+                status.text = "تم إيقاف المؤشر."
             }
         }
         root.addView(title)
@@ -69,6 +68,8 @@ class MainActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
-        if (::status.isInitialized && Settings.canDrawOverlays(this)) status.text = "إذن الظهور فوق التطبيقات متاح."
+        if (::status.isInitialized && Settings.canDrawOverlays(this)) {
+            status.text = "الإذن متاح — شغّل محدد المواقع."
+        }
     }
 }
