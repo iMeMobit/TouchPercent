@@ -2,6 +2,7 @@ package com.touchpercent.app
 
 import android.app.Service
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
@@ -23,14 +24,18 @@ class CoordinateOverlayService : Service() {
     private var screenW = 1
     private var screenH = 1
 
-    override fun onCreate() {
-        super.onCreate()
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+    private fun refreshScreenSize() {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         windowManager.defaultDisplay.getRealMetrics(metrics)
         screenW = metrics.widthPixels.coerceAtLeast(1)
         screenH = metrics.heightPixels.coerceAtLeast(1)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        refreshScreenSize()
 
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                    else WindowManager.LayoutParams.TYPE_PHONE
@@ -50,7 +55,7 @@ class CoordinateOverlayService : Service() {
             setTextColor(0xffffffff.toInt())
             setBackgroundColor(0xdd172b4d.toInt())
             setPadding(18, 14, 18, 14)
-            text = "اسحبني\nX: --  Y: --"
+            text = "اسحب المؤشر لتحديد الموقع"
             elevation = 12f
         }
         label.setOnTouchListener { view, event ->
@@ -83,10 +88,21 @@ class CoordinateOverlayService : Service() {
         windowManager.addView(label, params)
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshScreenSize()
+        bubble?.let { view ->
+            params.x = params.x.coerceIn(0, (screenW - view.width).coerceAtLeast(0))
+            params.y = params.y.coerceIn(0, (screenH - view.height).coerceAtLeast(0))
+            windowManager.updateViewLayout(view, params)
+        }
+    }
+
     override fun onDestroy() {
         bubble?.let { if (it.isAttachedToWindow) windowManager.removeView(it) }
         bubble = null
         super.onDestroy()
     }
+
     override fun onBind(intent: Intent?): IBinder? = null
 }
