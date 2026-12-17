@@ -21,6 +21,7 @@ class CoordinateOverlayService : Service() {
     private var bar: TextView? = null
     private var readerThread: Thread? = null
     @Volatile private var running = false
+    @Volatile private var inputProcess: Process? = null
     private var screenW = 1
     private var screenH = 1
 
@@ -93,6 +94,7 @@ class CoordinateOverlayService : Service() {
                 }
                 show("جاهز • المس أي مكان لعرض X و Y")
                 val proc = ProcessBuilder("su", "-c", "getevent -lt ${device.path}").redirectErrorStream(true).start()
+                inputProcess = proc
                 var rawX: Long? = null
                 var rawY: Long? = null
                 BufferedReader(InputStreamReader(proc.inputStream)).useLines { lines ->
@@ -127,6 +129,8 @@ class CoordinateOverlayService : Service() {
     override fun onDestroy() {
         running = false
         readerThread?.interrupt()
+        inputProcess?.destroy()
+        inputProcess = null
         bar?.let { if (it.isAttachedToWindow) wm.removeView(it) }
         bar = null
         super.onDestroy()
