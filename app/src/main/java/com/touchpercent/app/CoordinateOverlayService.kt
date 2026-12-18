@@ -3,7 +3,9 @@ package com.touchpercent.app
 import android.app.Service
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -25,7 +27,7 @@ class CoordinateOverlayService : Service() {
     private var screenW = 1
     private var screenH = 1
     private var touchSize = 48
-    private var dotSize = 10
+    private var dotSize = 28
     private var density = 1f
     private var downRawX = 0f
     private var downRawY = 0f
@@ -48,7 +50,7 @@ class CoordinateOverlayService : Service() {
         density = resources.displayMetrics.density
         refreshSize()
         touchSize = dp(48)
-        dotSize = dp(10)
+        dotSize = dp(28)
 
         val top = TextView(this).apply {
             text = "X  50.0%     Y  50.0%\nX  400 px     Y  900 px"
@@ -66,16 +68,39 @@ class CoordinateOverlayService : Service() {
             elevation = dp(8).toFloat()
         }
 
-        // A generous invisible touch target makes the tiny visible point easy to drag.
+        // A generous invisible touch target keeps dragging easy; the visible crosshair
+        // is drawn around the exact center used by the coordinate readout.
         val handle = FrameLayout(this).apply {
             isClickable = true
-            val visibleDot = View(this@CoordinateOverlayService).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(Color.argb(220, 255, 35, 45))
-                    setStroke(dp(1), Color.argb(255, 255, 105, 105))
+            val visibleDot = object : View(this@CoordinateOverlayService) {
+                private val crosshairPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    strokeWidth = dp(2).toFloat()
+                    strokeCap = Paint.Cap.ROUND
+                    style = Paint.Style.STROKE
                 }
-                elevation = dp(3).toFloat()
+                private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.rgb(255, 35, 45)
+                    style = Paint.Style.FILL
+                }
+                private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    strokeWidth = dp(1.5f).toInt().toFloat()
+                    style = Paint.Style.STROKE
+                }
+
+                override fun onDraw(canvas: Canvas) {
+                    super.onDraw(canvas)
+                    val cx = width / 2f
+                    val cy = height / 2f
+                    val arm = dp(11).toFloat()
+                    canvas.drawLine(cx - arm, cy, cx + arm, cy, crosshairPaint)
+                    canvas.drawLine(cx, cy - arm, cx, cy + arm, crosshairPaint)
+                    canvas.drawCircle(cx, cy, dp(5).toFloat(), dotPaint)
+                    canvas.drawCircle(cx, cy, dp(5).toFloat(), outlinePaint)
+                }
+            }.apply {
+                elevation = dp(4).toFloat()
             }
             addView(visibleDot, FrameLayout.LayoutParams(dotSize, dotSize, Gravity.CENTER))
             setOnTouchListener { view, event ->
