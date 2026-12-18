@@ -85,7 +85,7 @@ class CoordinateOverlayService : Service() {
                 }
                 private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Color.WHITE
-                    strokeWidth = dp(1.5f).toInt().toFloat()
+                    strokeWidth = dp(2).toFloat()
                     style = Paint.Style.STROKE
                 }
 
